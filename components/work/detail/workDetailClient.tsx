@@ -42,8 +42,8 @@ export default function WorkDetailPage() {
     );
   }
 
-  const work: any = data.data;
-  const projects: any[] = work.projects || [];
+  const work = data.data;
+  const projects = work.projects || [];
   const startLabel = work.startDate
     ? dayjs(work.startDate).format("MMM YYYY")
     : "";

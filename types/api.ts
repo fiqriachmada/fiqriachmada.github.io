@@ -23,6 +23,17 @@ export interface WorkItem {
   url?: string | null;
   startDate: string;
   endDate?: string | null;
+  isActive?: boolean | null;
+  workStatus?: { statusNameEn?: string | null } | null;
+  /** Only returned by the work detail endpoint. */
+  projects?: RelatedProject[];
+}
+
+export interface RelatedProject {
+  id: string;
+  title: string;
+  description?: string | null;
+  imageUrl?: string | null;
 }
 
 export interface ProjectImage {
@@ -38,6 +49,8 @@ export interface ProjectApiItem {
   image?: string | null;
   bannerUrl?: string | null;
   projectImages?: ProjectImage[];
+  /** Only returned by the project detail endpoint. */
+  works?: Pick<WorkItem, "id" | "name" | "position">[];
   createdAt?: string;
   updatedAt?: string;
 }

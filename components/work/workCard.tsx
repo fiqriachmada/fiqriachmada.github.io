@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import dayjs from "dayjs";
 import clsx from "clsx";
 import Loading from "@/app/loading";
@@ -24,6 +25,7 @@ const FALLBACK_LOGO =
   "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/2048px-No_image_available.svg.png";
 
 function WorkCard() {
+  const router = useRouter();
   const {
     selectedWorkId: selectedId,
     setSelectedWorkId: setSelectedId,
@@ -44,7 +46,7 @@ function WorkCard() {
   const works = data?.data || [];
 
   const handleOnClick = (id: string) => {
-    window.location.href = `/work/${id}`;
+    router.push(`/work/${id}`);
   };
 
   const handleBack = () => {

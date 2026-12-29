@@ -1,21 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import {
-  User as UserIcon,
-  AtSign,
   KeyRound,
-  Camera,
-  Eye,
-  EyeOff,
   Save,
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import { PasswordInputField } from "@/components/settings/passwordInputField";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "https://fiqriachmada-cms.vercel.app/api";
@@ -36,11 +31,7 @@ export default function UserPasswordPage() {
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-
-  const [message, setMessage] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -96,26 +87,15 @@ export default function UserPasswordPage() {
     setMessage(null);
 
     if (hasPassword && !currentPassword.trim()) {
-      setMessage({
-        type: "error",
-        text: "Password lama wajib diisi untuk verifikasi.",
-      });
+      setMessage({ type: "error", text: "Password lama wajib diisi untuk verifikasi." });
       return;
     }
-
     if (newPassword.trim().length < 6) {
-      setMessage({
-        type: "error",
-        text: "Password baru minimal harus 6 karakter.",
-      });
+      setMessage({ type: "error", text: "Password baru minimal harus 6 karakter." });
       return;
     }
-
     if (newPassword !== confirmPassword) {
-      setMessage({
-        type: "error",
-        text: "Konfirmasi password baru tidak cocok.",
-      });
+      setMessage({ type: "error", text: "Konfirmasi password baru tidak cocok." });
       return;
     }
 
@@ -124,36 +104,21 @@ export default function UserPasswordPage() {
       const res = await fetch(`${API_BASE}/client/v1/user/password`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: user.id,
-          currentPassword,
-          newPassword,
-        }),
+        body: JSON.stringify({ userId: user.id, currentPassword, newPassword }),
       });
       const json = await res.json();
       if (res.ok) {
         setHasPassword(true);
-        if (user) {
-          setUser({ ...user, hasPassword: true });
-        }
+        setUser({ ...user, hasPassword: true });
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
-        setMessage({
-          type: "success",
-          text: json.message || "Password berhasil disimpan!",
-        });
+        setMessage({ type: "success", text: json.message || "Password berhasil disimpan!" });
       } else {
-        setMessage({
-          type: "error",
-          text: json.message || "Gagal memperbarui password.",
-        });
+        setMessage({ type: "error", text: json.message || "Gagal memperbarui password." });
       }
     } catch {
-      setMessage({
-        type: "error",
-        text: "Gagal terhubung ke server CMS.",
-      });
+      setMessage({ type: "error", text: "Gagal terhubung ke server CMS." });
     } finally {
       setSaving(false);
     }
@@ -216,86 +181,42 @@ export default function UserPasswordPage() {
                   : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
               }`}
             >
-              {message.type === "success" ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-              ) : (
-                <AlertCircle className="w-4 h-4 shrink-0" />
-              )}
+              {message.type === "success" ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
               <span>{message.text}</span>
             </div>
           )}
 
           {hasPassword && (
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                Password Lama
-              </label>
-              <div className="relative">
-                <input
-                  type={showCurrent ? "text" : "password"}
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  disabled={loading || saving}
-                  className="w-full h-10 px-3 pr-10 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Masukkan password lama Anda"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowCurrent(!showCurrent)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
-                >
-                  {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
+            <PasswordInputField
+              label="Password Lama"
+              value={currentPassword}
+              visible={showCurrent}
+              disabled={loading || saving}
+              placeholder="Masukkan password lama Anda"
+              onChange={setCurrentPassword}
+              onToggleVisible={() => setShowCurrent(!showCurrent)}
+            />
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                Password Baru
-              </label>
-              <div className="relative">
-                <input
-                  type={showNew ? "text" : "password"}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  disabled={loading || saving}
-                  className="w-full h-10 px-3 pr-10 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Minimal 6 karakter"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowNew(!showNew)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
-                >
-                  {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                Konfirmasi Password Baru
-              </label>
-              <div className="relative">
-                <input
-                  type={showConfirm ? "text" : "password"}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  disabled={loading || saving}
-                  className="w-full h-10 px-3 pr-10 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Ulangi password baru"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
-                >
-                  {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
+            <PasswordInputField
+              label="Password Baru"
+              value={newPassword}
+              visible={showNew}
+              disabled={loading || saving}
+              placeholder="Minimal 6 karakter"
+              onChange={setNewPassword}
+              onToggleVisible={() => setShowNew(!showNew)}
+            />
+            <PasswordInputField
+              label="Konfirmasi Password Baru"
+              value={confirmPassword}
+              visible={showConfirm}
+              disabled={loading || saving}
+              placeholder="Ulangi password baru"
+              onChange={setConfirmPassword}
+              onToggleVisible={() => setShowConfirm(!showConfirm)}
+            />
           </div>
 
           <div className="pt-2 flex justify-end">
@@ -305,13 +226,7 @@ export default function UserPasswordPage() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-90 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="w-4 h-4" />
-              <span>
-                {saving
-                  ? "Saving..."
-                  : hasPassword
-                    ? "Update Password"
-                    : "Set Password"}
-              </span>
+              <span>{saving ? "Saving..." : hasPassword ? "Update Password" : "Set Password"}</span>
             </button>
           </div>
         </form>
@@ -319,4 +234,3 @@ export default function UserPasswordPage() {
     </div>
   );
 }
-

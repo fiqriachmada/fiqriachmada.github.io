@@ -5,7 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { useAuthStore } from "@/store/auth-store";
-import { ShieldCheck, ArrowLeft, Eye, EyeOff, LogIn } from "lucide-react";
+import { buildUserSession, type AuthLoginPayload } from "@/lib/authSession";
+import { LoginCredentialsForm } from "@/components/auth/loginCredentialsForm";
+import { ShieldCheck, ArrowLeft } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 
 const GOOGLE_CLIENT_ID =
@@ -23,7 +25,6 @@ function LoginForm() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(
     searchParams.get("error") === "blocked"
@@ -37,49 +38,8 @@ function LoginForm() {
     }
   }, [user, router, callbackUrl]);
 
-  const applyUserSession = (u: {
-    id: string;
-    email: string;
-    name?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    username?: string | null;
-    image?: string | null;
-    role?: string;
-    roleName?: string;
-    loginType?: string;
-    loginTypeName?: string;
-    hasPassword?: boolean;
-    sessionDays?: number;
-    expiresAt?: string;
-  }) => {
-    const fullName =
-      u.name || [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || "User";
-
-    const sessionDays = Number(u.sessionDays) || 30;
-    const loginAt = new Date().toISOString();
-    const expiresAt =
-      u.expiresAt ||
-      new Date(Date.now() + sessionDays * 24 * 60 * 60 * 1000).toISOString();
-
-    setUser({
-      id: u.id,
-      name: fullName,
-      firstName: u.firstName || null,
-      lastName: u.lastName || null,
-      username: u.username || null,
-      email: u.email,
-      image: u.image || null,
-      role: u.role || "regular_user",
-      roleName: u.roleName || "Regular",
-      userType: u.roleName || u.role || "Regular",
-      loginType: u.loginType || "google",
-      loginTypeName: u.loginTypeName || u.loginType || "Google",
-      hasPassword: Boolean(u.hasPassword),
-      loginAt,
-      expiresAt,
-      sessionDays,
-    });
+  const applyUserSession = (u: AuthLoginPayload) => {
+    setUser(buildUserSession(u));
     router.replace(callbackUrl);
   };
 
@@ -163,56 +123,14 @@ function LoginForm() {
           </div>
         )}
 
-        {/* Credentials Form */}
-        <form onSubmit={handleCredentialsSubmit} className="space-y-3">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Email atau Username
-            </label>
-            <input
-              type="text"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              disabled={loading}
-              placeholder="email@domain.com atau username"
-              className="w-full h-10 px-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-                placeholder="Masukkan password Anda"
-                className="w-full h-10 px-3 pr-10 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading || !identifier.trim() || !password}
-            className="w-full h-10 px-4 rounded-xl text-xs font-bold bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-90 transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            <LogIn className="w-4 h-4" />
-            <span>{loading ? "Signing in..." : "Sign in with Password"}</span>
-          </button>
-        </form>
+        <LoginCredentialsForm
+          identifier={identifier}
+          password={password}
+          loading={loading}
+          onIdentifierChange={setIdentifier}
+          onPasswordChange={setPassword}
+          onSubmit={handleCredentialsSubmit}
+        />
 
         <div className="relative py-1">
           <div className="absolute inset-0 flex items-center">

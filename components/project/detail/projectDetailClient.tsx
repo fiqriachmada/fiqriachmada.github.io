@@ -38,9 +38,9 @@ export default function ProjectDetailClient() {
     );
   }
 
-  const project: any = data.data;
-  const works: any[] = project.works || [];
-  const images: any[] = project.projectImages || [];
+  const project = data.data;
+  const works = project.works || [];
+  const images = project.projectImages || [];
 
   return (
     <div className="space-y-8">

@@ -15,6 +15,7 @@ export interface AuthLoginPayload {
   hasPassword?: boolean;
   sessionDays?: number;
   expiresAt?: string;
+  token: string;
 }
 
 export function buildUserSession(u: AuthLoginPayload): AuthUser {
@@ -44,5 +45,6 @@ export function buildUserSession(u: AuthLoginPayload): AuthUser {
     loginAt,
     expiresAt,
     sessionDays,
+    token: u.token,
   };
 }

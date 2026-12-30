@@ -17,6 +17,7 @@ export interface AuthUser {
   hasPassword?: boolean;
   loginAt?: string;
   expiresAt?: string;
+  token: string;
   sessionDays?: number;
 }
 
@@ -35,6 +36,9 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "portfolio-auth",
+      // Sesi lama belum punya token, jadi harus login ulang
+      version: 1,
+      migrate: () => ({ user: null }),
     }
   )
 );

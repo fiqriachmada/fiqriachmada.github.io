@@ -3,6 +3,7 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { authFetch } from "@/lib/authFetch";
 import { useAuthStore } from "@/store/auth-store";
 
 const API_BASE =
@@ -29,12 +30,10 @@ export function useAvatarActions() {
     setMounted(true);
   }, []);
 
-  const fetchAvatarData = async (uid: string) => {
+  const fetchAvatarData = async () => {
     setLoading(true);
     try {
-      const res = await fetch(
-        `${API_BASE}/client/v1/user/avatar?userId=${encodeURIComponent(uid)}`
-      );
+      const res = await authFetch(`${API_BASE}/client/v1/user/avatar`);
       const json = await res.json();
       if (json.status === 403 || json.error === "ACCOUNT_BLOCKED") {
         logout();
@@ -68,7 +67,7 @@ export function useAvatarActions() {
     }
     setAvatarUrl(user.image || null);
     if (user.id) {
-      fetchAvatarData(user.id);
+      fetchAvatarData();
     } else {
       setLoading(false);
     }
@@ -116,10 +115,9 @@ export function useAvatarActions() {
 
     try {
       const formData = new FormData();
-      formData.append("userId", user.id);
       formData.append("image", selectedFile);
 
-      const res = await fetch(`${API_BASE}/client/v1/user/avatar`, {
+      const res = await authFetch(`${API_BASE}/client/v1/user/avatar`, {
         method: "POST",
         body: formData,
       });
@@ -153,10 +151,7 @@ export function useAvatarActions() {
     setMessage(null);
 
     try {
-      const res = await fetch(
-        `${API_BASE}/client/v1/user/avatar?userId=${encodeURIComponent(user.id)}`,
-        { method: "DELETE" }
-      );
+      const res = await authFetch(`${API_BASE}/client/v1/user/avatar`, { method: "DELETE" });
       const json = await res.json();
 
       if (res.ok) {

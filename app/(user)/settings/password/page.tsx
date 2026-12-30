@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { authFetch } from "@/lib/authFetch";
 import { useAuthStore } from "@/store/auth-store";
 import {
   KeyRound,
@@ -37,12 +38,10 @@ export default function UserPasswordPage() {
     setMounted(true);
   }, []);
 
-  const fetchPasswordStatus = async (uid: string) => {
+  const fetchPasswordStatus = async () => {
     setLoading(true);
     try {
-      const res = await fetch(
-        `${API_BASE}/client/v1/user/password?userId=${encodeURIComponent(uid)}`
-      );
+      const res = await authFetch(`${API_BASE}/client/v1/user/password`);
       const json = await res.json();
       if (json.status === 200 && json.data) {
         setHasPassword(Boolean(json.data.hasPassword));
@@ -66,7 +65,7 @@ export default function UserPasswordPage() {
       return;
     }
     if (user.id) {
-      fetchPasswordStatus(user.id);
+      fetchPasswordStatus();
     } else {
       setLoading(false);
     }
@@ -101,10 +100,10 @@ export default function UserPasswordPage() {
 
     setSaving(true);
     try {
-      const res = await fetch(`${API_BASE}/client/v1/user/password`, {
+      const res = await authFetch(`${API_BASE}/client/v1/user/password`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.id, currentPassword, newPassword }),
+        body: JSON.stringify({ currentPassword, newPassword }),
       });
       const json = await res.json();
       if (res.ok) {

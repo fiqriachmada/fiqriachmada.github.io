@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { authFetch } from "@/lib/authFetch";
 import { useAuthStore } from "@/store/auth-store";
 import { SettingsProfileHeader } from "@/components/settings/settingsProfileHeader";
 import { ProfileForm } from "@/components/settings/profileForm";
@@ -45,11 +46,8 @@ export default function UserSettingsPage() {
     setUsername(user.username || user.email?.split("@")[0] || "");
 
     // Sinkronisasi profil terbaru dari CMS Client API
-    if (user.id || user.email) {
-      const query = user.id
-        ? `id=${encodeURIComponent(user.id)}`
-        : `email=${encodeURIComponent(user.email)}`;
-      fetch(`${API_BASE}/client/v1/user/settings?${query}`)
+    if (user.id) {
+      authFetch(`${API_BASE}/client/v1/user/settings`)
         .then((res) => res.json())
         .then((json) => {
           if (json.status === 403 || json.error === "ACCOUNT_BLOCKED") {
@@ -116,10 +114,10 @@ export default function UserSettingsPage() {
     setMessage(null);
 
     try {
-      const res = await fetch(`${API_BASE}/client/v1/user/settings`, {
+      const res = await authFetch(`${API_BASE}/client/v1/user/settings`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: user.id, firstName, lastName }),
+        body: JSON.stringify({ firstName, lastName }),
       });
       const json = await res.json();
       if (res.ok && json.data) {

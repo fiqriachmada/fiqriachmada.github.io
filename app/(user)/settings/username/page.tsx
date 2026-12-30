@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { authFetch } from "@/lib/authFetch";
 import { useAuthStore } from "@/store/auth-store";
 import { AtSign, Clock, Save, AlertCircle, CheckCircle2 } from "lucide-react";
 import {
@@ -31,12 +32,10 @@ export default function UserUsernamePage() {
     setMounted(true);
   }, []);
 
-  const fetchUsernameData = async (uid: string) => {
+  const fetchUsernameData = async () => {
     setLoading(true);
     try {
-      const res = await fetch(
-        `${API_BASE}/client/v1/user/username?userId=${encodeURIComponent(uid)}`
-      );
+      const res = await authFetch(`${API_BASE}/client/v1/user/username`);
       const json = await res.json();
       if (json.status === 200 && json.data) {
         setData(json.data);
@@ -67,7 +66,7 @@ export default function UserUsernamePage() {
       return;
     }
     if (user.id) {
-      fetchUsernameData(user.id);
+      fetchUsernameData();
     } else {
       setLoading(false);
     }
@@ -90,11 +89,10 @@ export default function UserUsernamePage() {
     setMessage(null);
 
     try {
-      const res = await fetch(`${API_BASE}/client/v1/user/username`, {
+      const res = await authFetch(`${API_BASE}/client/v1/user/username`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: user.id,
           username: newUsername.trim(),
         }),
       });
@@ -105,7 +103,7 @@ export default function UserUsernamePage() {
           type: "success",
           text: json.message || "Username berhasil diperbarui!",
         });
-        await fetchUsernameData(user.id);
+        await fetchUsernameData();
       } else {
         setMessage({
           type: "error",

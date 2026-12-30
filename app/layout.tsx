@@ -2,6 +2,7 @@ import type React from "react";
 import type { Metadata } from "next";
 import { ThemeProvider } from "../components/providers/theme-provider";
 
+import ChatWidget from "../components/chat/chatWidget";
 import FloatingNav from "../components/navigation/floatingNav";
 import AnalyticsTracker from "../components/analytics/analyticsTracker";
 import QueryProvider from "../components/providers/query-provider";
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <main className="mx-6 lg:mx-28 my-10 lg:my-14 min-h-[calc(100vh-5rem)]">
               {children}
             </main>
+            <ChatWidget />
           </QueryProvider>
         </ThemeProvider>
       </body>

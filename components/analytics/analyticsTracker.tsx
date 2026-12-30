@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-function getVisitorId() {
+export function getVisitorId() {
   if (typeof window === "undefined") return "anonymous";
   let vid = localStorage.getItem("fc_visitor_id");
   if (!vid) {
